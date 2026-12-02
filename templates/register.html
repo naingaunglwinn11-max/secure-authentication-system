@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Account</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">  <!-- Font Awesome -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            transition: all 0.3s ease;
+        }
+        .form-container:hover {
+            transform: scale(1.02);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"] {
+            width: 430px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="tel"]:focus {
+            outline: none;
+            border: 1px solid #007bff;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.2);
+        }
+        .eye-icon {
+            position: absolute;
+            right: 13px;
+            top: 21px;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #password-feedback {
+            font-size: 14px;
+            color: red;
+            margin-top: 10px;
+            display: none;  /* Initially hidden */
+        }
+        .password-requirements {
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;  /* Initially hidden */
+        }
+        .password-criteria {
+            color: red;
+            margin-bottom: 5px;
+            transition: color 0.3s ease;
+        }
+        .password-criteria.green {
+            color: green;
+        }
+        .link {
+            text-align: center;
+            margin-top: 10px;
+        }
+        .link a {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .link a:hover {
+            text-decoration: underline;
+        }
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Create New Account</h2>
+        <form method="POST" action="/register" id="registerForm"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Username" required>
+            </div>
+            <div class="form-group">
+                <input type="email" name="email" placeholder="Email Address" required>
+            </div>
+            <div class="form-group">
+                <input type="tel" name="phone_number" placeholder="Phone Number">
+            </div>
+            <div class="form-group">
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" placeholder="Password" required oninput="checkPasswordStrength()">
+                    <i id="togglePassword" class="fa fa-eye eye-icon" onclick="togglePasswordVisibility('password')"></i>
+                </div>
+                <div id="password-feedback"></div>
+                <ul class="password-requirements">
+                    <li id="min-length" class="password-criteria">At least 8 characters</li>
+                    <li id="has-number" class="password-criteria">At least one number</li>
+                    <li id="has-special-char" class="password-criteria">At least one special character (!, @, #, $, %, etc.)</li>
+                    <li id="has-upper-case" class="password-criteria">At least one uppercase letter</li>
+                </ul>
+            </div>
+            <div class="form-group">
+                <div style="position: relative;">
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm Password" required>
+                    <i id="toggleConfirmPassword" class="fa fa-eye eye-icon" onclick="togglePasswordVisibility('confirm_password')"></i>
+                </div>
+            </div>
+            <!-- CAPTCHA -->
+            <div class="form-group">
+                <label for="captcha">Enter CAPTCHA: {{ captcha_question }}</label>
+                <input type="text" name="captcha" required>
+            </div>
+
+            <!-- Backend error message -->
+            {% if message %}
+            <div id="backendError" class="error-message" style="display:block;">
+                {{ message }}
+            </div>
+            {% endif %}
+
+            <!-- Frontend password mismatch error -->
+            <div id="passwordMismatchError" class="error-message" style="display:none;">Passwords do not match. Please try again.</div>
+
+            <button type="submit">Sign Up</button>
+        </form>
+        <div class="link">
+            <p>Already have an account? <a href="{{ url_for('index') }}">Sign In</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Function to toggle password visibility
+        function togglePasswordVisibility(fieldId) {
+            const passwordField = document.getElementById(fieldId);
+            const passwordFieldType = passwordField.type;
+            const toggleIcon = document.getElementById("toggle" + fieldId.charAt(0).toUpperCase() + fieldId.slice(1));
+            if (passwordFieldType === "password") {
+                passwordField.type = "text";
+                toggleIcon.classList.remove("fa-eye");
+                toggleIcon.classList.add("fa-eye-slash");
+            } else {
+                passwordField.type = "password";
+                toggleIcon.classList.remove("fa-eye-slash");
+                toggleIcon.classList.add("fa-eye");
+            }
+        }
+
+        // Function to check password strength
+        function checkPasswordStrength() {
+            const password = document.getElementById("password").value;
+            const strengthFeedback = document.getElementById("password-feedback");
+
+            const regexWeak = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z\d]{6,}$/;
+            const regexMedium = /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[!@#\$%\^&\*\(\)])[A-Za-z\d!@#\$%\^&\*\(\)]{8,}$/;
+            const regexStrong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%\^&\*\(\)])[A-Za-z\d!@#\$%\^&\*\(\)]{10,}$/;
+
+            document.querySelector('.password-requirements').style.display = "block";
+            strengthFeedback.style.display = "block";
+
+            if (regexStrong.test(password)) {
+                strengthFeedback.innerHTML = "Strong";
+                strengthFeedback.style.color = "green";
+            } else if (regexMedium.test(password)) {
+                strengthFeedback.innerHTML = "Medium";
+                strengthFeedback.style.color = "orange";
+            } else if (regexWeak.test(password)) {
+                strengthFeedback.innerHTML = "Weak";
+                strengthFeedback.style.color = "red";
+            } else {
+                strengthFeedback.innerHTML = "Invalid Password";
+                strengthFeedback.style.color = "red";
+            }
+
+            const minLength = password.length >= 8;
+            const hasNumber = /\d/.test(password);
+            const hasSpecialChar = /[!@#\$%\^&\*\(\)]/.test(password);
+            const hasUpperCase = /[A-Z]/.test(password);
+
+            document.getElementById("min-length").style.color = minLength ? "green" : "red";
+            document.getElementById("has-number").style.color = hasNumber ? "green" : "red";
+            document.getElementById("has-special-char").style.color = hasSpecialChar ? "green" : "red";
+            document.getElementById("has-upper-case").style.color = hasUpperCase ? "green" : "red";
+        }
+
+        // Form validation before submission
+        document.getElementById('registerForm').addEventListener('submit', function(event) {
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirm_password").value;
+
+            if (password !== confirmPassword) {
+                event.preventDefault();
+                document.getElementById("passwordMismatchError").style.display = "block";
+            }
+        });
+
+        // Hide password feedback when focusing on other fields
+        const formFields = document.querySelectorAll('input');
+        formFields.forEach(function(field) {
+            field.addEventListener('focus', function() {
+                if (field !== document.getElementById("password") && field !== document.getElementById("confirm_password")) {
+                    document.querySelector('.password-requirements').style.display = "none";
+                    document.getElementById("password-feedback").style.display = "none";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
