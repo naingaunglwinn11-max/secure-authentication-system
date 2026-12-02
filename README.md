@@ -28,3 +28,7 @@ Run `python -m unittest -v` to execute the added Flask test-client checks. The l
 ### Local sign-in screen
 
 ![Secure Authentication sign-in form with empty fields](docs/screenshots/sign-in.png)
+
+## Coursework and portfolio edition
+
+My coursework implementation covers registration, sign-in and password changes with Flask and SQLite. The published [test suite](test_app.py) passed seven smoke tests for the sanitized edition. The original assessment report remains private because it contains historical account and configuration evidence.
