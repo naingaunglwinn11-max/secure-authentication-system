@@ -18,3 +18,13 @@ Open `http://127.0.0.1:5000`. Register a synthetic account and complete the arit
 This copy removes the embedded session key, sensitive console output and simulated recovery flow. It adds POST form protection, a real logout action, validated password changes with current-password confirmation, and password policy enforcement. SQLite queries continue to use bound parameters. The demo rejects immediate password reuse and retains its single-process lockout mechanism.
 
 Run `python -m unittest -v` to execute the added Flask test-client checks. The local session, simplified validation, arithmetic prompt and in-memory lockout are coursework design constraints. Treat the project as a local teaching prototype and use synthetic accounts.
+
+## Technical walkthrough
+
+![Architecture and verification diagram](docs/architecture.png)
+
+[Read the implementation and verification notes](docs/technical-notes.md).
+
+### Local sign-in screen
+
+![Secure Authentication sign-in form with empty fields](docs/screenshots/sign-in.png)
