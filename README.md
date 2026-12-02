@@ -31,4 +31,6 @@ Run `python -m unittest -v` to execute the added Flask test-client checks. The l
 
 ## Coursework and portfolio edition
 
-My coursework implementation covers registration, sign-in and password changes with Flask and SQLite. The published [test suite](test_app.py) passed seven smoke tests for the sanitized edition. The original assessment report remains private because it contains historical account and configuration evidence.
+My coursework implementation covers registration, sign-in and password changes with Flask and SQLite. The published [test suite](test_app.py) passed seven smoke tests for the sanitized edition. Historical account screenshots and configuration evidence from the full assessment report remain private.
+
+The [selected original report pages](docs/academic-report-excerpts.pdf) preserve the design introduction and academic conclusion. The historical coursework discusses simplified recovery and second-factor simulations. The sanitized public source omits those simulations.
